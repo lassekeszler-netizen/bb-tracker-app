@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>BB Tracker – Icons erzeugen</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sedgwick+Ave+Display&display=swap">
+  <style>
+    body { margin: 0; padding: 24px; background: #111; color: #eee; font: 15px system-ui, sans-serif; }
+    .row { display: flex; gap: 24px; align-items: flex-end; flex-wrap: wrap; }
+    canvas { border-radius: 22%; box-shadow: 0 8px 30px #000; }
+    canvas.maskable { border-radius: 50%; }
+  </style>
+</head>
+<body>
+  <h1>App-Icons</h1>
+  <p id="status">Zeichne…</p>
+  <div class="row" id="out"></div>
+  <script>
+    // Zeichnet das App-Icon und speichert es über den lokalen Dev-Server (POST /__icon/...) in webapp/icons/.
+    const ICONS = [
+      ['icon-512.png', 512, false],
+      ['icon-192.png', 192, false],
+      ['apple-touch-icon.png', 180, false],
+      ['icon-maskable-512.png', 512, true],
+    ];
+
+    function glow(g, x, y, r, color) {
+      const grd = g.createRadialGradient(x, y, 0, x, y, r);
+      grd.addColorStop(0, color);
+      grd.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = grd;
+      g.fillRect(0, 0, g.canvas.width, g.canvas.height);
+    }
+
+    function drip(g, x, top, len, w) {
+      g.beginPath();
+      g.moveTo(x - w / 2, top);
+      g.lineTo(x - w / 2, top + len);
+      g.arc(x, top + len, w / 2, Math.PI, 0, true);
+      g.lineTo(x + w / 2, top);
+      g.closePath();
+      g.fill();
+    }
+
+    function draw(size, maskable) {
+      const c = document.createElement('canvas');
+      c.width = c.height = size;
+      const g = c.getContext('2d');
+      const s = size / 512;
+
+      g.fillStyle = '#090d27';
+      g.fillRect(0, 0, size, size);
+      glow(g, 60 * s, 30 * s, 400 * s, 'rgba(47,123,255,.6)');
+      glow(g, 490 * s, 500 * s, 360 * s, 'rgba(255,46,147,.45)');
+      glow(g, 470 * s, 40 * s, 200 * s, 'rgba(255,122,26,.3)');
+
+      // Ziegelwand
+      g.strokeStyle = 'rgba(255,255,255,.05)';
+      g.lineWidth = 3 * s;
+      for (let row = 0; row * 64 * s < size; row++) {
+        const y = row * 64 * s;
+        g.beginPath(); g.moveTo(0, y); g.lineTo(size, y); g.stroke();
+        for (let x = (row % 2) * 64 * s; x < size; x += 128 * s) {
+          g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 64 * s); g.stroke();
+        }
+      }
+
+      g.save();
+      const k = maskable ? 0.72 : 0.94;
+      g.translate(size / 2, size / 2);
+      g.scale(k, k);
+      g.rotate(-7 * Math.PI / 180);
+
+      let fs = 330 * s;
+      g.font = `${fs}px "Sedgwick Ave Display"`;
+      const w = g.measureText('BB').width;
+      fs *= Math.min(1, (400 * s) / w);
+      g.font = `${fs}px "Sedgwick Ave Display"`;
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.lineJoin = 'round';
+      const y = 10 * s;
+
+      // Tropfen
+      g.fillStyle = '#ff2e93';
+      [[-120, 70, 22], [-62, 120, 18], [8, 58, 16], [70, 104, 24], [128, 66, 16]].forEach(([dx, len, dw]) =>
+        drip(g, dx * s, 60 * s, len * s, dw * s));
+
+      // 3D-Schatten
+      const off = 16 * s;
+      g.lineWidth = 26 * s;
+      g.strokeStyle = '#04061a';
+      g.strokeText('BB', off, y + off);
+      g.fillStyle = '#ff7a1a';
+      g.fillText('BB', off, y + off);
+
+      // Haupt-Schriftzug
+      g.strokeText('BB', 0, y);
+      const grd = g.createLinearGradient(0, y - fs / 2, 0, y + fs / 2);
+      grd.addColorStop(0, '#ffffff');
+      grd.addColorStop(0.3, '#19d3ff');
+      grd.addColorStop(0.62, '#2f7bff');
+      grd.addColorStop(1, '#ff2e93');
+      g.fillStyle = grd;
+      g.fillText('BB', 0, y);
+      g.restore();
+
+      // Krone + Sprühpunkte
+      g.save();
+      g.translate(size / 2, size / 2);
+      g.scale(k, k);
+      g.strokeStyle = '#ffd93d';
+      g.lineWidth = 11 * s;
+      g.lineJoin = 'round';
+      g.lineCap = 'round';
+      g.beginPath();
+      const cx = 118 * s;
+      const cy = -168 * s;
+      const cw = 46 * s;
+      g.moveTo(cx - cw, cy + 30 * s);
+      g.lineTo(cx - cw, cy - 18 * s);
+      g.lineTo(cx - cw / 2, cy + 6 * s);
+      g.lineTo(cx, cy - 30 * s);
+      g.lineTo(cx + cw / 2, cy + 6 * s);
+      g.lineTo(cx + cw, cy - 18 * s);
+      g.lineTo(cx + cw, cy + 30 * s);
+      g.closePath();
+      g.stroke();
+      g.fillStyle = 'rgba(255,255,255,.5)';
+      [[-170, -150, 6], [-150, -170, 3.5], [-185, -128, 3], [170, 160, 5], [150, 182, 3]].forEach(([x, yy, r]) => {
+        g.beginPath(); g.arc(x * s, yy * s, r * s, 0, Math.PI * 2); g.fill();
+      });
+      g.restore();
+      return c;
+    }
+
+    (async () => {
+      await document.fonts.load('100px "Sedgwick Ave Display"');
+      const out = document.getElementById('out');
+      const results = [];
+      for (const [name, size, maskable] of ICONS) {
+        const c = draw(size, maskable);
+        c.title = name;
+        if (maskable) c.className = 'maskable';
+        c.style.width = `${Math.min(size, 256)}px`;
+        out.appendChild(c);
+        const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+        const res = await fetch(`/__icon/${name}`, { method: 'POST', body: blob }).catch(() => null);
+        results.push(`${name}: ${res?.ok ? 'gespeichert' : 'nicht gespeichert (läuft der Dev-Server?)'}`);
+      }
+      document.getElementById('status').textContent = results.join(' · ');
+    })();
+  </script>
+</body>
+</html>
