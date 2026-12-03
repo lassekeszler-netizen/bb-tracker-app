@@ -1,13 +1,13 @@
 // Service Worker: macht die App offline-fähig.
 // Eigene Dateien: erst Netz (immer aktuell), sonst Cache. Schriften & Libraries: Cache zuerst.
-const CACHE = 'bbtracker-v3';
+const CACHE = 'bbtracker-v4';
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './css/style.css',
   './js/app.js', './js/store.js', './js/seed.js', './js/util.js', './js/progress.js', './js/icons.js',
   './js/charts.js', './js/ui.js', './js/nav.js', './js/components.js', './js/rest.js',
   './js/views/home.js', './js/views/food.js', './js/views/addfood.js', './js/views/plan.js',
   './js/views/train.js', './js/views/session.js', './js/views/compare.js', './js/views/workout.js',
-  './js/views/checkin.js', './js/views/weekly.js', './js/views/morning.js', './js/views/settings.js', './js/views/export.js',
+  './js/views/checkin.js', './js/views/weekly.js', './js/views/steps.js', './js/views/morning.js', './js/views/settings.js', './js/views/export.js',
   './js/services/off.js', './js/services/scanner.js', './js/services/vision.js', './js/services/excel.js',
   './icons/icon-192.png', './icons/apple-touch-icon.png',
 ];

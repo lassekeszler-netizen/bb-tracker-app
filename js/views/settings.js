@@ -38,6 +38,7 @@ export const settingsView = {
           ${goalField('trainingsPerWeek', 'Trainings / Woche', 'x')}
           ${goalField('restSec', 'Pause', 'Sek')}
         </div>
+        ${goalField('steps', 'Schritte-Ziel pro Tag', 'Schritte')}
         <label class="field"><span>Check-in-Tag</span>
           <select data-input="checkinDay">${DAYS.map((d, i) => `<option value="${i}" ${S.goals.checkinDay === i ? 'selected' : ''}>${d}</option>`).join('')}</select>
         </label>

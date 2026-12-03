@@ -273,6 +273,8 @@ function rangeStats(from, n) {
     carbs: avg(tot.map((t) => t.c)),
     fat: avg(tot.map((t) => t.f)),
     water: avg(keys.map((k) => S.days[k]?.waterMl || null)),
+    steps: avg(keys.map((k) => S.days[k]?.steps)),
+    stepDays: keys.filter((k) => S.days[k]?.steps != null).length,
   };
 }
 
@@ -293,6 +295,7 @@ export function weekStats(ws = weekStart(todayKey())) {
     goalKcal: goalKcal(),
     goalProtein: S.goals.protein,
     goalWater: S.goals.waterMl,
+    goalSteps: S.goals.steps,
   };
 }
 

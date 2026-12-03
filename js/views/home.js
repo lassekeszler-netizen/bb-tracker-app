@@ -9,6 +9,7 @@ import { liveBanner } from './train.js';
 import { openMorning } from './morning.js';
 import { waterActions, waterCard } from './food.js';
 import { dueCheckinWeek, openWeeklyCheckin } from './weekly.js';
+import { stepsActions, stepsCard } from './steps.js';
 
 const LONG_DAYS = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
 const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
@@ -84,6 +85,7 @@ export const home = {
         </div>
       </section>
       ${waterCard(t)}
+      ${stepsCard(t)}
       ${trainCard}
       <section class="card week-card">
         <div class="card-title">${icon('train')} DIESE WOCHE <small>${weekCount}/${S.goals.trainingsPerWeek} Trainings</small></div>
@@ -93,6 +95,7 @@ export const home = {
 
   actions: {
     ...waterActions,
+    ...stepsActions,
     morning: () => { openMorning(todayKey()); return false; },
     startCheckin: (el) => { openWeeklyCheckin(el.dataset.week); return false; },
     toFood: () => { go('food'); return false; },

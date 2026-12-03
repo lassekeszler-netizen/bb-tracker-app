@@ -9,6 +9,7 @@ import { go } from '../nav.js';
 import { openMorning } from './morning.js';
 import { openExcelExport } from './export.js';
 import { answers, answersCard, dueCheckinWeek, openWeeklyCheckin, reportSections, upcomingCheckin, weekRange } from './weekly.js';
+import { stepsActions, stepsStrip } from './steps.js';
 
 const LONG_DAYS = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
 
@@ -59,7 +60,9 @@ export const checkinView = {
   render() {
     const t = todayKey();
     const cws = weekStart(t);
-    const mornings = Array.from({ length: 7 }, (_, i) => addDays(cws, i)).filter(morningDone).length;
+    const week = Array.from({ length: 7 }, (_, i) => addDays(cws, i));
+    const mornings = week.filter(morningDone).length;
+    const stepDays = week.filter((k) => dayData(k).steps != null).length;
     const latest = lastCheckinBefore(addDays(cws, 7));
     const plan = latest && answers(latest).plan;
     const history = [...S.checkins].sort((a, b) => (a.week < b.week ? 1 : -1)).map((c) => `<button class="hist-row" data-action="openCheckin" data-id="${c.id}">
@@ -78,6 +81,8 @@ export const checkinView = {
         </button>`}
       ${label('MORNING CHECKS', `<small>${mornings}/7 diese Woche</small>`)}
       ${morningStrip(cws)}
+      ${label('SCHRITTE', `<small>${stepDays}/7 eingetragen</small>`)}
+      ${stepsStrip(cws)}
       <p class="fine">Tipp auf einen Tag, um ihn nachzutragen oder zu ändern.</p>
       ${label('VERLAUF')}
       ${history ? `<section class="card hist">${history}</section>` : '<div class="card empty-card"><p>Noch keine Check-ins. Am Check-in-Tag startest du hier deinen ersten Wochen-Rückblick.</p></div>'}
@@ -85,6 +90,7 @@ export const checkinView = {
   },
 
   actions: {
+    ...stepsActions,
     start: (el) => { openWeeklyCheckin(el.dataset.week); return false; },
     openDay: (el) => { openMorning(el.dataset.day); return false; },
     excel: () => { openExcelExport(weekStart(todayKey())); return false; },

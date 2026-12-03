@@ -64,7 +64,8 @@ function weightData(ws) {
 export const SECTIONS = [
   ['body', 'KÖRPER', 'scale', 'var(--blue)', (st, ws) => `
     ${metric('Gewicht Ø', { cur: st.weight, prev: st.prev.weight, b4: st.block?.weight, b4prev: st.blockPrev?.weight, unit: ' kg', diff: 'both' })}
-    <p class="fine">${st.weighIns}/7 Tage gewogen · ${st.mornings}/7 Morning Checks</p>
+    ${metric('Ø Schritte pro Tag', { cur: st.steps, prev: st.prev.steps, b4: st.block ? st.block.steps : undefined, b4prev: st.blockPrev?.steps, digits: 0, good: 'up' })}
+    <p class="fine">${st.weighIns}/7 Tage gewogen · ${st.stepDays ?? 0}/7 Tage Schritte · ${st.mornings}/7 Morning Checks${st.goalSteps ? ` · Schritte-Ziel ${fmt(st.goalSteps)}` : ''}</p>
     <div class="chart-legend"><span><i class="dot-key"></i>Tageswert</span><span><i class="line-key"></i>7-Tage-Ø</span></div>
     ${trendChart({ data: weightData(ws), empty: 'Noch zu wenig Gewichtsdaten für eine Kurve.' })}`],
   ['well', 'WELLBEING', 'moon', 'var(--violet)', (st) => `
@@ -174,7 +175,7 @@ export function openWeeklyCheckin(ws) {
       return `<h2 class="tag tag-lg">RÜCKBLICK</h2>${drips('var(--lime)', 40)}
         <p class="q">KW ${isoWeek(ws)} · ${weekRange(ws)}</p>
         <div class="ci-flow">
-          ${['Körper', 'Wellbeing', 'Training', 'Ernährung'].map((n, i) => `<span class="c-${['blue', 'violet', 'pink', 'orange'][i]}">${n}</span>`).join('')}
+          ${['Körper & Schritte', 'Wellbeing', 'Training', 'Ernährung'].map((n, i) => `<span class="c-${['blue', 'violet', 'pink', 'orange'][i]}">${n}</span>`).join('')}
           ${hasReview ? '<span class="c-cyan">Umsetzung</span>' : ''}<span class="c-lime">3 Fragen</span>
         </div>
         <p class="fine">Jede Zahl im Vergleich zur Vorwoche und die letzten 4 Wochen gegen die 4 Wochen davor. Am Ende: Was lief gut, was lief schlecht, was wird gemacht?</p>

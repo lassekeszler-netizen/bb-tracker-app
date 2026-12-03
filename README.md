@@ -14,7 +14,8 @@ lässt sich wie eine App auf den Home-Bildschirm legen und funktioniert offline.
   Maschineneinstellung, bleibt fürs nächste Training), Pausen-Timer, Vergleich
   Training gegen Training (Woche vs. Woche) mit Progress-Rate.
 - **Check-in** – täglicher Morning Check (Gewicht, Schlaf + Qualität,
-  Muskelkater, Feeling, Stress). Einmal pro Woche (Standard Sonntag) ein
+  Muskelkater, Feeling, Stress) und abends ab 19 Uhr der Abend-Check mit den
+  Schritten des Tages (Ziel in den Settings, Standard 10.000). Einmal pro Woche (Standard Sonntag) ein
   geführter Wochen-Check-in: alle Zahlen im Vergleich zur Vorwoche und die
   letzten 4 Wochen gegen die 4 davor, dann Rückblick aufs letzte Vorhaben und
   die Fragen „Was lief gut / schlecht / was wird gemacht?“. Alles wird gespeichert.

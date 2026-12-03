@@ -16,6 +16,7 @@ import { workoutView } from './views/workout.js';
 import { checkinDetail, checkinView } from './views/checkin.js';
 import { settingsView } from './views/settings.js';
 import { openMorning } from './views/morning.js';
+import { openSteps } from './views/steps.js';
 
 const views = {
   home, food, plan: planView, train, session: sessionView, compare: compareView,
@@ -69,10 +70,15 @@ function autosize(t) {
   t.style.height = `${t.scrollHeight}px`;
 }
 
+/** Morgens der Morning Check, ab 19 Uhr der Abend-Check mit den Schritten – je einmal pro Tag. */
 function maybeMorning() {
   const t = todayKey();
-  if (morningDone(t) || S.ui.morningSkipped === t || currentSheet() || route.name === 'session') return;
-  openMorning(t, { auto: true });
+  if (currentSheet() || route.name === 'session') return;
+  if (!morningDone(t) && S.ui.morningSkipped !== t) {
+    openMorning(t, { auto: true });
+  } else if (new Date().getHours() >= 19 && S.days[t]?.steps == null && S.ui.stepsSkipped !== t) {
+    openSteps(t, { auto: true });
+  }
 }
 
 // ---------- Events ----------

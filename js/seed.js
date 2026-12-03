@@ -89,6 +89,7 @@ export const DEFAULT_GOALS = {
   carbs: 320,
   fat: 85,
   waterMl: 4000,
+  steps: 10000,
   trainingsPerWeek: 4,
   restSec: 120,
   checkinDay: 0, // Sonntag
