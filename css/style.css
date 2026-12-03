@@ -785,8 +785,6 @@ textarea.ci-text { min-height: 120px; font-size: 17px; }
 
 /* ---------- Schritte ---------- */
 .steps-card { display: flex; align-items: center; gap: 14px; box-shadow: 4px 4px 0 var(--lime), inset 0 1px 0 rgba(255, 255, 255, 0.06); }
-.steps-card.due { border-color: var(--lime); animation: glow-lime 1.8s ease-in-out infinite; }
-@keyframes glow-lime { 50% { box-shadow: 4px 4px 0 var(--lime), 0 0 22px rgba(140, 255, 90, 0.45); } }
 .steps-ic { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border: 2.5px solid var(--outline); border-radius: 16px; background: var(--lime); color: var(--outline); transform: rotate(-6deg); box-shadow: 2px 2px 0 var(--outline); }
 .steps-ic .ic { width: 30px; height: 30px; stroke-width: 2; }
 .steps-main { flex: 1; min-width: 0; }

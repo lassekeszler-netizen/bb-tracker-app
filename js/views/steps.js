@@ -1,4 +1,4 @@
-// Schrittzähler: abends die Schritte des Tages eintragen (Wert aus der Health-App).
+// Schrittzähler: die Schritte des Tages selbst eintragen (Wert aus der Health-App).
 import { S, dayData, editDay, save } from '../store.js';
 import { closeSheet, drawSheet, openSheet, toast } from '../ui.js';
 import { icon } from '../icons.js';
@@ -19,11 +19,8 @@ const bar = (v) => `<div class="mbar-track steps-track"><div class="mbar-fill" s
 export function stepsCard(k) {
   const v = dayData(k).steps;
   const left = goal() - (v || 0);
-  const evening = k === todayKey() && v == null && new Date().getHours() >= 17;
-  const sub = v == null
-    ? (evening ? 'Abend-Check: Wie viele Schritte heute?' : 'Am Abend eintragen')
-    : left > 0 ? `noch ${fmt(left)} bis zum Ziel` : 'Ziel geschafft – stark!';
-  return `<section class="card steps-card ${evening ? 'due' : ''}">
+  const sub = v == null ? 'Noch nicht eingetragen' : left > 0 ? `noch ${fmt(left)} bis zum Ziel` : 'Ziel geschafft – stark!';
+  return `<section class="card steps-card">
     <div class="steps-ic">${icon('steps')}</div>
     <div class="steps-main">
       <div class="kicker">SCHRITTE · ${esc(dayLabel(k).toUpperCase())}</div>
@@ -57,14 +54,14 @@ export const stepsActions = {
   },
 };
 
-export function openSteps(k = todayKey(), { auto = false } = {}) {
+export function openSteps(k = todayKey()) {
   let draft = dayData(k).steps ?? null;
   const today = k === todayKey();
   const goalLine = () => `${bar(draft)}<p class="fine center">${draft ? `${Math.round((draft / goal()) * 100)} % von ${fmt(goal())} Schritten` : `Ziel: ${fmt(goal())} Schritte`}</p>`;
 
   openSheet({
     render: () => `<div class="sheet-head">
-        <div><div class="kicker">${icon('steps')} ${today ? 'ABEND-CHECK' : 'NACHTRAGEN'} · ${esc(dayLabel(k))}</div><h3 class="sheet-title">SCHRITTE</h3></div>
+        <div><div class="kicker">${icon('steps')} ${today ? 'EINTRAGEN' : 'NACHTRAGEN'} · ${esc(dayLabel(k))}</div><h3 class="sheet-title">SCHRITTE</h3></div>
         <button class="icon-btn" data-action="close" aria-label="Schließen">${icon('x')}</button>
       </div>
       <p class="q">Wie viele Schritte hast du ${today ? 'heute' : 'an dem Tag'} gemacht?</p>
@@ -75,15 +72,9 @@ export function openSteps(k = todayKey(), { auto = false } = {}) {
       </div>
       <div id="steps-goal">${goalLine()}</div>
       <p class="fine">Die Zahl findest du in der Health-App deines Handys.</p>
-      <button class="btn primary big wide" data-action="save">${icon('check')} SPEICHERN</button>
-      ${auto ? '<button class="btn ghost wide" data-action="later">Später</button>' : ''}`,
+      <button class="btn primary big wide" data-action="save">${icon('check')} SPEICHERN</button>`,
     actions: {
       close: () => closeSheet(),
-      later() {
-        S.ui.stepsSkipped = todayKey();
-        save();
-        closeSheet();
-      },
       step(el) {
         draft = Math.max(0, (draft || 0) + +el.dataset.v);
         drawSheet();
