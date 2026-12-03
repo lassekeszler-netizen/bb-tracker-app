@@ -8,7 +8,7 @@ lässt sich wie eine App auf den Home-Bildschirm legen und funktioniert offline.
 - **Food** – Ernährungspläne (z.B. Trainingstag / Ruhetag) mit 4 Mahlzeiten + Snack,
   Extra-Mahlzeiten pro Tag, Abhaken aus dem Plan, Suche, Barcode-Scanner,
   Foto → Makros (Claude), schnelle Makros (kcal = P×4 + C×4 + F×9) und
-  Wasserzähler (Ziel in den Settings, Standard 4 L).
+  Wasserzähler mit Eingabe in ml (Ziel in den Settings, Standard 4 L).
 - **Train** – dein Split (Torso A/B, Limbs A/B aus „Lasse Programm.xlsx“),
   Sätze loggen mit den Werten vom letzten Mal, Notizen pro Übung (z.B.
   Maschineneinstellung, bleibt fürs nächste Training), Pausen-Timer, Vergleich

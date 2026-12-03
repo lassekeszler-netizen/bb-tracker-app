@@ -315,5 +315,17 @@ export const waterOf = (k) => S.days[k]?.waterMl || 0;
 export function addWater(k, ml) {
   const d = editDay(k);
   d.waterMl = Math.max(0, (d.waterMl || 0) + ml);
+  d.waterLast = ml;
   save();
+}
+
+/** Nimmt die letzte Wasser-Eingabe des Tages zurück und gibt die Menge zurück. */
+export function undoWater(k) {
+  const d = editDay(k);
+  const ml = d.waterLast;
+  if (!ml) return 0;
+  d.waterMl = Math.max(0, (d.waterMl || 0) - ml);
+  delete d.waterLast;
+  save();
+  return ml;
 }

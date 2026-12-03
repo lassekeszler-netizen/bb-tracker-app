@@ -777,8 +777,10 @@ textarea.ci-text { min-height: 120px; font-size: 17px; }
 .water-num small { color: var(--ink-2); font: 400 14px var(--f-block); }
 .water-sub { color: var(--muted); font-size: 13px; font-weight: 700; }
 .water-sub.done { color: var(--good); }
-.water-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
-.water-btns .btn.sm { padding: 8px 4px; font-size: 11px; }
+.water-add { display: flex; gap: 6px; margin-top: 10px; }
+.water-add .input-unit { flex: 1; min-width: 0; }
+.water-add input.num { padding: 8px 32px 8px 8px; font-size: 16px; }
+.water-add .btn.sm { flex: none; padding: 8px 10px; }
 .water-undo { position: absolute; top: 12px; right: 12px; }
 
 /* ---------- Schritte ---------- */

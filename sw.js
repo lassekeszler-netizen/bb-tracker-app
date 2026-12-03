@@ -1,6 +1,6 @@
 // Service Worker: macht die App offline-fähig.
 // Eigene Dateien: erst Netz (immer aktuell), sonst Cache. Schriften & Libraries: Cache zuerst.
-const CACHE = 'bbtracker-v4';
+const CACHE = 'bbtracker-v5';
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './css/style.css',
   './js/app.js', './js/store.js', './js/seed.js', './js/util.js', './js/progress.js', './js/icons.js',

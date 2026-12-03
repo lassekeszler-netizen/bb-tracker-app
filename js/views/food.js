@@ -1,6 +1,6 @@
 // Reiter ERNÄHRUNG: Tagesansicht mit Plan, Mahlzeiten und Makro-Bilanz.
-import { S, addWater, dayMeals, dayPlan, dayTotals, foodDay, goalKcal, planTotals, save, sumItems, waterOf } from '../store.js';
-import { confirmDialog, ring } from '../ui.js';
+import { S, addWater, dayMeals, dayPlan, dayTotals, foodDay, goalKcal, planTotals, save, sumItems, undoWater, waterOf } from '../store.js';
+import { confirmDialog, ring, toast } from '../ui.js';
 import { icon } from '../icons.js';
 import { label, macroBars, pageHead } from '../components.js';
 import { addDays, dayLabel, esc, fmt, todayKey, uid } from '../util.js';
@@ -44,6 +44,7 @@ function bottle(pct, id) {
 /** Wasserzähler für einen Tag – im Food-Tab und auf HEUTE. */
 export function waterCard(k) {
   const ml = waterOf(k);
+  const last = S.days[k]?.waterLast;
   const goal = S.goals.waterMl || 4000;
   const left = goal - ml;
   return `<section class="card water-card">
@@ -52,18 +53,34 @@ export function waterCard(k) {
       <div class="kicker">${icon('drop')} WASSER</div>
       <div class="water-num">${fmt(ml / 1000, 2)}<small> / ${fmt(goal / 1000, 1)} L</small></div>
       <div class="water-sub ${left <= 0 ? 'done' : ''}">${left > 0 ? `noch ${fmt(left / 1000, 2)} L bis zum Ziel` : 'Ziel geschafft – stark!'}</div>
-      <div class="water-btns">
-        ${[250, 500, 1000].map((v) => `<button class="btn sm blue" data-action="water" data-day="${k}" data-ml="${v}">+${fmt(v / 1000, 2)} L</button>`).join('')}
+      <div class="water-add">
+        <div class="input-unit">
+          <input class="num" type="text" inputmode="numeric" autocomplete="off" placeholder="z.B. 330" data-enter="water-add-${k}">
+          <em>ml</em>
+        </div>
+        <button class="btn sm blue" id="water-add-${k}" data-action="waterAdd" data-day="${k}">${icon('plus')} DAZU</button>
       </div>
     </div>
-    <button class="icon-btn xs water-undo" data-action="water" data-day="${k}" data-ml="-250" aria-label="0,25 L zurück" ${ml ? '' : 'disabled'}>${icon('minus')}</button>
+    <button class="icon-btn xs water-undo" data-action="waterUndo" data-day="${k}" ${last ? `aria-label="Letzte Eingabe (${fmt(last)} ml) zurücknehmen"` : 'aria-label="Nichts zum Zurücknehmen" disabled'}>${icon('history')}</button>
   </section>`;
 }
 
 export const waterActions = {
-  water(el) {
-    addWater(el.dataset.day, +el.dataset.ml);
-    if (+el.dataset.ml > 0) navigator.vibrate?.(15);
+  waterAdd(el) {
+    const input = el.closest('.water-add').querySelector('input');
+    const ml = parseInt(String(input.value).replace(/\D/g, ''), 10);
+    if (!(ml > 0 && ml <= 5000)) {
+      toast('Trag ein, wie viel du getrunken hast – in ml, z.B. 330');
+      input.focus();
+      return false;
+    }
+    addWater(el.dataset.day, ml);
+    navigator.vibrate?.(15);
+    toast(`+${fmt(ml)} ml Wasser`, 'ok');
+  },
+  waterUndo(el) {
+    const ml = undoWater(el.dataset.day);
+    if (ml) toast(`${fmt(ml)} ml zurückgenommen`);
   },
 };
 

@@ -110,9 +110,15 @@ document.addEventListener('input', (ev) => {
 });
 document.addEventListener('change', (ev) => dispatchInput(ev, true));
 
-// Enter schließt die Zahlentastatur.
+// Enter schließt die Zahlentastatur – oder löst den Button aus, den das Feld mit data-enter nennt.
 document.addEventListener('keydown', (ev) => {
-  if (ev.key === 'Enter' && ev.target.matches('input.num')) ev.target.blur();
+  if (ev.key !== 'Enter' || !ev.target.matches('input.num')) return;
+  if (ev.target.dataset.enter) {
+    ev.preventDefault();
+    document.getElementById(ev.target.dataset.enter)?.click();
+    return;
+  }
+  ev.target.blur();
 });
 
 window.addEventListener('hashchange', () => {
