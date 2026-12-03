@@ -1,5 +1,5 @@
 // Laufendes Training: Sätze loggen, Live-Vergleich zur letzten Einheit, Pausen-Timer.
-import { activeSession, discardSession, finishSession, previousSession, save, sessionSetCount, sessionVolume } from '../store.js';
+import { activeSession, discardSession, finishSession, previousSession, save, sessionSetCount, sessionVolume, workout } from '../store.js';
 import { confirmDialog, splash, toast } from '../ui.js';
 import { icon } from '../icons.js';
 import { delta } from '../components.js';
@@ -72,9 +72,13 @@ function exCard(s, e, prev, idx) {
   return `<article class="ex card c-${s.color}">
     <header class="ex-head">
       <span class="ex-num">${idx + 1}</span>
-      <div class="ex-title"><h3>${esc(e.name)}</h3><p>${e.sets} × ${repRange(e)}${e.note ? ` · ${esc(e.note)}` : ''}</p></div>
+      <div class="ex-title"><h3>${esc(e.name)}</h3><p>${e.sets} × ${repRange(e)} Wdh</p></div>
       <span id="out-${e.id}">${outcomeBadge(liveOutcome(sets, ps), !!prev)}</span>
     </header>
+    <label class="ex-note">
+      ${icon('note')}
+      <textarea class="autogrow" rows="1" data-input="exNote" data-ex="${e.id}" placeholder="Notiz zur Übung, z.B. Sitz Stufe 4 – bleibt fürs nächste Mal">${esc(e.note)}</textarea>
+    </label>
     <div class="set-table">
       <div class="set-row head"><span>#</span><span>LETZTES</span><span>KG</span><span>WDH</span><span></span></div>
       ${rows}
@@ -135,6 +139,21 @@ export const sessionView = {
       s.sets[el.dataset.ex][+el.dataset.i].r = r == null ? null : Math.round(r);
       save();
       liveUpdate(s, el.dataset.ex);
+    },
+    // Notiz gilt für diese Einheit und landet im Workout – das nächste Training startet damit.
+    exNote(el) {
+      const s = activeSession();
+      const { ex } = el.dataset;
+      const note = el.value;
+      const snap = s.exercises.find((e) => e.id === ex);
+      if (snap) snap.note = note;
+      const def = workout(s.workoutId)?.exercises.find((e) => e.id === ex);
+      if (def) def.note = note;
+      save();
+      const box = el.closest('.ex-note');
+      box.classList.add('saved');
+      clearTimeout(box.savedTimer);
+      box.savedTimer = setTimeout(() => box.classList.remove('saved'), 900);
     },
   },
 

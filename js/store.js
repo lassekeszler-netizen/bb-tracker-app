@@ -239,17 +239,20 @@ export function lastWeight(before = todayKey()) {
   return k ? S.days[k].weight : null;
 }
 
-const weekKeys = (ws) => Array.from({ length: 7 }, (_, i) => addDays(ws, i));
-
-function rawWeek(ws) {
-  const keys = weekKeys(ws);
+/**
+ * Kennzahlen über `n` Tage ab `from`. Trainings und Volumen gibt es zusätzlich
+ * pro Woche, damit sich ein 4-Wochen-Block mit einer einzelnen Woche vergleichen lässt.
+ */
+function rangeStats(from, n) {
+  const keys = Array.from({ length: n }, (_, i) => addDays(from, i));
   const field = (f) => avg(keys.map((k) => S.days[k]?.[f]));
-  const we = keys[6];
-  const sessions = sessionsBetween(ws, we);
+  const weeks = n / 7;
+  const sessions = sessionsBetween(from, keys[n - 1]);
   const foodDays = keys.filter((k) => S.food[k]?.log?.length);
   const tot = foodDays.map(dayTotals);
+  const volume = sessions.reduce((t, s) => t + sessionVolume(s), 0);
   return {
-    week: ws,
+    week: from,
     weighIns: keys.filter((k) => S.days[k]?.weight != null).length,
     mornings: keys.filter(morningDone).length,
     weight: field('weight'),
@@ -259,30 +262,55 @@ function rawWeek(ws) {
     feeling: field('feeling'),
     stress: field('stress'),
     trainings: sessions.length,
+    trainingsPerWeek: sessions.length / weeks,
     rate: avg(sessions.map((s) => s.rate)),
-    volume: sessions.reduce((t, s) => t + sessionVolume(s), 0),
+    volume,
+    volumePerWeek: volume / weeks,
     sessions: sessions.map((s) => ({ id: s.id, name: s.workoutName, color: s.color, date: s.date, rate: s.rate })),
     foodDays: foodDays.length,
     kcal: avg(tot.map((t) => t.kcal)),
     protein: avg(tot.map((t) => t.p)),
     carbs: avg(tot.map((t) => t.c)),
     fat: avg(tot.map((t) => t.f)),
+    water: avg(keys.map((k) => S.days[k]?.waterMl || null)),
   };
 }
 
-/** Wochenauswertung inkl. Vergleich zur Vorwoche und 4-Wochen-Schnitt beim Gewicht. */
+/**
+ * Wochenauswertung: diese Woche, Vorwoche und die letzten 4 Wochen im Vergleich
+ * zu den 4 Wochen davor (block / blockPrev).
+ */
 export function weekStats(ws = weekStart(todayKey())) {
-  const cur = rawWeek(ws);
-  const prev = rawWeek(addDays(ws, -7));
-  const fourWeekKeys = Array.from({ length: 28 }, (_, i) => addDays(ws, i - 21));
+  const cur = rangeStats(ws, 7);
+  const block = rangeStats(addDays(ws, -21), 28);
   return {
     ...cur,
-    prev,
-    weight4w: avg(fourWeekKeys.map((k) => S.days[k]?.weight)),
+    prev: rangeStats(addDays(ws, -7), 7),
+    block,
+    blockPrev: rangeStats(addDays(ws, -49), 28),
+    weight4w: block.weight,
     goalTrainings: S.goals.trainingsPerWeek,
     goalKcal: goalKcal(),
     goalProtein: S.goals.protein,
+    goalWater: S.goals.waterMl,
   };
 }
 
 export const checkinFor = (ws) => S.checkins.find((c) => c.week === ws);
+
+/** Der letzte gespeicherte Check-in vor der Woche `ws`. */
+export const lastCheckinBefore = (ws) =>
+  S.checkins.filter((c) => c.week < ws).sort((a, b) => (a.week < b.week ? 1 : -1))[0] || null;
+
+/** Vorhaben eines Check-ins (ältere Check-ins hießen noch "focus"). */
+export const checkinPlan = (c) => c?.plan ?? c?.focus ?? '';
+
+// ---------- Wasser ----------
+
+export const waterOf = (k) => S.days[k]?.waterMl || 0;
+
+export function addWater(k, ml) {
+  const d = editDay(k);
+  d.waterMl = Math.max(0, (d.waterMl || 0) + ml);
+  save();
+}

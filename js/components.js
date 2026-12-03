@@ -32,7 +32,7 @@ export function rateBadge(rate, big = false) {
  * mode 'pct' zeigt Prozent, 'abs' den absoluten Unterschied.
  */
 export function delta(cur, prev, { good = 'neutral', mode = 'pct', digits = 1, unit = '' } = {}) {
-  if (cur == null || prev == null) return '<span class="delta d-none">– zur Vorwoche</span>';
+  if (cur == null || prev == null) return '<span class="delta d-none">–</span>';
   const diff = cur - prev;
   const val = mode === 'pct' ? (prev ? (diff / prev) * 100 : 0) : diff;
   const flat = Math.abs(val) < (mode === 'pct' ? 0.5 : 10 ** -digits / 2);

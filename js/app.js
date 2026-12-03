@@ -59,7 +59,14 @@ function render(resetScroll = false) {
   tickClocks();
   for (const a of document.querySelectorAll('.nav a')) a.classList.toggle('on', a.dataset.tab === TAB_OF[route.name]);
   document.body.dataset.route = route.name;
+  $view.querySelectorAll('textarea.autogrow').forEach(autosize);
   window.scrollTo(0, resetScroll ? 0 : y);
+}
+
+/** Notizfelder wachsen mit dem Text mit. */
+function autosize(t) {
+  t.style.height = 'auto';
+  t.style.height = `${t.scrollHeight}px`;
 }
 
 function maybeMorning() {
@@ -91,7 +98,10 @@ function dispatchInput(ev, isChange) {
   const fn = sheet ? sheet.inputs?.[el.dataset.input] : views[route.name].inputs?.[el.dataset.input];
   fn?.(el, route.params, ev);
 }
-document.addEventListener('input', (ev) => dispatchInput(ev, false));
+document.addEventListener('input', (ev) => {
+  if (ev.target.matches?.('textarea.autogrow')) autosize(ev.target);
+  dispatchInput(ev, false);
+});
 document.addEventListener('change', (ev) => dispatchInput(ev, true));
 
 // Enter schließt die Zahlentastatur.

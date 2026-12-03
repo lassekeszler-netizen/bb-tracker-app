@@ -1,12 +1,14 @@
 // Reiter HEUTE: Begrüßung, Morning Check, Essen & Training auf einen Blick.
-import { S, activeSession, checkinFor, dayData, dayPlan, dayTotals, goalKcal, morningDone, nextWorkout, sessionsBetween, startSession } from '../store.js';
+import { S, activeSession, dayData, dayPlan, dayTotals, goalKcal, morningDone, nextWorkout, sessionsBetween, startSession } from '../store.js';
 import { ring } from '../ui.js';
 import { drips, icon } from '../icons.js';
 import { macroBars } from '../components.js';
-import { addDays, esc, fmt, isoWeek, parseKey, todayKey, weekStart } from '../util.js';
+import { addDays, esc, fmt, isoWeek, todayKey, weekStart } from '../util.js';
 import { go } from '../nav.js';
 import { liveBanner } from './train.js';
 import { openMorning } from './morning.js';
+import { waterActions, waterCard } from './food.js';
+import { dueCheckinWeek, openWeeklyCheckin } from './weekly.js';
 
 const LONG_DAYS = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
 const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
@@ -43,7 +45,7 @@ export const home = {
     const p = dayPlan(t);
     const act = activeSession();
     const next = nextWorkout();
-    const checkinDue = parseKey(t).getDay() === S.goals.checkinDay && !checkinFor(ws);
+    const dueWeek = dueCheckinWeek();
 
     const trainCard = act
       ? liveBanner(act)
@@ -69,11 +71,11 @@ export const home = {
         <p class="hero-date">${LONG_DAYS[now.getDay()]}, ${now.getDate()}. ${MONTHS[now.getMonth()]} · KW ${isoWeek(t)}</p>
       </section>
       ${morningCard(t)}
-      ${checkinDue ? `<a class="sticker checkin-due" href="#/checkin">
-          <span class="kicker">${icon('checkin')} HEUTE IST</span>
+      ${dueWeek ? `<button class="sticker checkin-due" data-action="startCheckin" data-week="${dueWeek}">
+          <span class="kicker">${icon('checkin')} ${dueWeek === ws ? 'HEUTE IST' : `KW ${isoWeek(dueWeek)} FEHLT NOCH`}</span>
           <b class="tag tag-sm">CHECK-IN DAY!</b>
-          <span>Schau dir deine Woche an und schließ den Check-in ab.</span>
-        </a>` : ''}
+          <span>Tippen und deinen Wochen-Rückblick starten.</span>
+        </button>` : ''}
       <section class="card home-food" data-action="toFood">
         <div class="card-title">${icon('food')} ERNÄHRUNG HEUTE ${p ? `<small>${esc(p.name)}</small>` : ''}</div>
         <div class="macro-hero compact">
@@ -81,6 +83,7 @@ export const home = {
           ${macroBars(tot, S.goals)}
         </div>
       </section>
+      ${waterCard(t)}
       ${trainCard}
       <section class="card week-card">
         <div class="card-title">${icon('train')} DIESE WOCHE <small>${weekCount}/${S.goals.trainingsPerWeek} Trainings</small></div>
@@ -89,7 +92,9 @@ export const home = {
   },
 
   actions: {
+    ...waterActions,
     morning: () => { openMorning(todayKey()); return false; },
+    startCheckin: (el) => { openWeeklyCheckin(el.dataset.week); return false; },
     toFood: () => { go('food'); return false; },
     startNext(el) {
       startSession(el.dataset.id);

@@ -1,5 +1,5 @@
 // Reiter ERNÄHRUNG: Tagesansicht mit Plan, Mahlzeiten und Makro-Bilanz.
-import { S, dayMeals, dayPlan, dayTotals, foodDay, goalKcal, planTotals, save, sumItems } from '../store.js';
+import { S, addWater, dayMeals, dayPlan, dayTotals, foodDay, goalKcal, planTotals, save, sumItems, waterOf } from '../store.js';
 import { confirmDialog, ring } from '../ui.js';
 import { icon } from '../icons.js';
 import { label, macroBars, pageHead } from '../components.js';
@@ -20,6 +20,52 @@ export function dayPicker(k, prefix = '') {
     <button class="icon-btn sm" data-action="${prefix}nextDay" aria-label="Tag vor">${icon('right')}</button>
   </div>`;
 }
+
+const BOTTLE = 'M24 12h12v8c0 6 14 10 14 22v62a10 10 0 0 1-10 10H20a10 10 0 0 1-10-10V42c0-12 14-16 14-22z';
+
+/** Trinkflasche, die sich mit dem Tagesfortschritt füllt (Welle animiert). */
+function bottle(pct, id) {
+  const top = 114 - Math.min(pct, 1) * 94;
+  return `<svg class="bottle" viewBox="0 0 60 120" aria-hidden="true">
+    <defs>
+      <clipPath id="${id}"><path d="${BOTTLE}"/></clipPath>
+      <linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#19d3ff"/><stop offset="1" stop-color="#2f7bff"/></linearGradient>
+    </defs>
+    <g clip-path="url(#${id})">
+      <rect width="60" height="120" fill="rgba(255,255,255,.06)"/>
+      ${pct > 0 ? `<g transform="translate(0 ${top.toFixed(1)})"><path class="wave" d="M-60 3q7.5-6 15 0t15 0t15 0t15 0t15 0t15 0t15 0t15 0V130H-60z" fill="url(#${id}g)"/></g>` : ''}
+    </g>
+    <path d="M17 50v44" stroke="rgba(255,255,255,.35)" stroke-width="3" stroke-linecap="round"/>
+    <path d="${BOTTLE}" fill="none" stroke="#04061a" stroke-width="4" stroke-linejoin="round"/>
+    <rect x="21" y="3" width="18" height="10" rx="3" fill="var(--pink)" stroke="#04061a" stroke-width="3"/>
+  </svg>`;
+}
+
+/** Wasserzähler für einen Tag – im Food-Tab und auf HEUTE. */
+export function waterCard(k) {
+  const ml = waterOf(k);
+  const goal = S.goals.waterMl || 4000;
+  const left = goal - ml;
+  return `<section class="card water-card">
+    ${bottle(goal ? ml / goal : 0, `bottle-${k}`)}
+    <div class="water-main">
+      <div class="kicker">${icon('drop')} WASSER</div>
+      <div class="water-num">${fmt(ml / 1000, 2)}<small> / ${fmt(goal / 1000, 1)} L</small></div>
+      <div class="water-sub ${left <= 0 ? 'done' : ''}">${left > 0 ? `noch ${fmt(left / 1000, 2)} L bis zum Ziel` : 'Ziel geschafft – stark!'}</div>
+      <div class="water-btns">
+        ${[250, 500, 1000].map((v) => `<button class="btn sm blue" data-action="water" data-day="${k}" data-ml="${v}">+${fmt(v / 1000, 2)} L</button>`).join('')}
+      </div>
+    </div>
+    <button class="icon-btn xs water-undo" data-action="water" data-day="${k}" data-ml="-250" aria-label="0,25 L zurück" ${ml ? '' : 'disabled'}>${icon('minus')}</button>
+  </section>`;
+}
+
+export const waterActions = {
+  water(el) {
+    addWater(el.dataset.day, +el.dataset.ml);
+    if (+el.dataset.ml > 0) navigator.vibrate?.(15);
+  },
+};
 
 function itemRow(i) {
   const meta = [i.grams ? `${fmt(i.grams)} g` : '', SRC[i.src] || ''].filter(Boolean).join(' · ');
@@ -95,6 +141,7 @@ export const food = {
         </div>
         ${macroBars(t, S.goals)}
       </section>
+      ${waterCard(k)}
       ${dayMeals(k).map((m, i) => mealCard(k, m, i, p, log)).join('')}
       <button class="btn ghost wide dashed" data-action="addExtra">${icon('plus')} EXTRA-MAHLZEIT</button>
       ${label('MEINE PLÄNE')}
@@ -104,6 +151,7 @@ export const food = {
   },
 
   actions: {
+    ...waterActions,
     prevDay: () => { viewDay = addDays(day(), -1); },
     nextDay: () => { viewDay = addDays(day(), 1); },
     today: () => { viewDay = null; },

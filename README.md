@@ -7,13 +7,17 @@ lässt sich wie eine App auf den Home-Bildschirm legen und funktioniert offline.
 
 - **Food** – Ernährungspläne (z.B. Trainingstag / Ruhetag) mit 4 Mahlzeiten + Snack,
   Extra-Mahlzeiten pro Tag, Abhaken aus dem Plan, Suche, Barcode-Scanner,
-  Foto → Makros (Claude) und schnelle Makros (kcal = P×4 + C×4 + F×9).
+  Foto → Makros (Claude), schnelle Makros (kcal = P×4 + C×4 + F×9) und
+  Wasserzähler (Ziel in den Settings, Standard 4 L).
 - **Train** – dein Split (Torso A/B, Limbs A/B aus „Lasse Programm.xlsx“),
-  Sätze loggen mit den Werten vom letzten Mal, Pausen-Timer, Vergleich
+  Sätze loggen mit den Werten vom letzten Mal, Notizen pro Übung (z.B.
+  Maschineneinstellung, bleibt fürs nächste Training), Pausen-Timer, Vergleich
   Training gegen Training (Woche vs. Woche) mit Progress-Rate.
-- **Check-in** – Morning Check (Gewicht, Schlaf + Qualität, Muskelkater,
-  Feeling, Stress), Wochenauswertung mit Ø-Werten, Vergleich zur Vorwoche in %,
-  4-Wochen-Schnitt beim Gewicht und gespeicherte Check-ins zum Nachschauen.
+- **Check-in** – täglicher Morning Check (Gewicht, Schlaf + Qualität,
+  Muskelkater, Feeling, Stress). Einmal pro Woche (Standard Sonntag) ein
+  geführter Wochen-Check-in: alle Zahlen im Vergleich zur Vorwoche und die
+  letzten 4 Wochen gegen die 4 davor, dann Rückblick aufs letzte Vorhaben und
+  die Fragen „Was lief gut / schlecht / was wird gemacht?“. Alles wird gespeichert.
 
 ## Lokal starten
 

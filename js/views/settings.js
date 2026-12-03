@@ -29,6 +29,7 @@ export const settingsView = {
           <div class="m-f">${goalField('fat', 'Fett', 'g')}</div>
         </div>
         <div class="live"><div class="live-kcal" id="goal-kcal">${fmt(goalKcal())}<small>kcal</small></div><div class="formula">P×4 + C×4 + F×9</div></div>
+        <label class="field"><span>${icon('drop')} Wasser-Ziel pro Tag</span><div class="input-unit">${numInput({ value: String((S.goals.waterMl || 4000) / 1000).replace('.', ','), name: 'waterGoal' })}<em>L</em></div></label>
       </section>
 
       ${label('TRAINING & CHECK-IN')}
@@ -86,6 +87,10 @@ export const settingsView = {
       if (k) k.innerHTML = `${fmt(goalKcal())}<small>kcal</small>`;
     },
     checkinDay(el) { S.goals.checkinDay = +el.value; save(); },
+    waterGoal(el) {
+      const l = num(el.value);
+      if (l > 0 && l <= 10) { S.goals.waterMl = Math.round(l * 1000); save(); }
+    },
     slot(el) { S.mealSlots.find((m) => m.id === el.dataset.id).name = el.value; save(); },
     apikey(el) { el.dataset.v = el.value; },
     async import(el) {

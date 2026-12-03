@@ -1,6 +1,6 @@
 // Excel-Export: alle Daten der letzten 8 Wochen als .xlsx im BB-Tracker-Look.
 // ExcelJS (~1 MB) wird erst beim ersten Export geladen und danach offline gecacht.
-import { METRICS, S, checkinFor, dayData, dayPlan, dayTotals, previousSession, sessionSetCount, sessionVolume, sessionsBetween, weekStats } from '../store.js';
+import { METRICS, S, checkinFor, checkinPlan, dayData, dayPlan, dayTotals, previousSession, sessionSetCount, sessionVolume, sessionsBetween, weekStats } from '../store.js';
 import { exerciseOutcome, loggedSets } from '../progress.js';
 import { addDays, avg, isoWeek, parseKey, shortDate, todayKey, WEEKDAYS } from '../util.js';
 
@@ -146,6 +146,7 @@ function overviewSheet(wb, weeks, sub) {
       ['Ø Protein (g)', (s) => (s.protein == null ? null : Math.round(s.protein)), FMT.int, true],
       ['Ø Carbs (g)', (s) => (s.carbs == null ? null : Math.round(s.carbs)), FMT.int, true],
       ['Ø Fett (g)', (s) => (s.fat == null ? null : Math.round(s.fat)), FMT.int, true],
+      ['Ø Wasser (L)', (s) => (s.water == null ? null : r1(s.water / 1000)), FMT.one, true],
     ]],
     ['CHECK-IN', C.lime, [
       ['Wochen-Check-in gespeichert', (s) => (checkinFor(s.week) ? '✓' : '–'), null, false],
@@ -233,6 +234,7 @@ function daysSheet(wb, days, sub) {
       date: xDate(k), wd: WEEKDAYS[parseKey(k).getDay()], kw: isoWeek(k),
       weight: d.weight, sleepH: d.sleepH, sleepQ: d.sleepQ, soreness: d.soreness, feeling: d.feeling, stress: d.stress,
       kcal: t && Math.round(t.kcal), p: t && Math.round(t.p), c: t && Math.round(t.c), f: t && Math.round(t.f),
+      water: d.waterMl ? d.waterMl / 1000 : null,
       plan: t ? dayPlan(k)?.name : null,
       training: sess.map((s) => s.workoutName).join(', ') || null,
       rate: sess.length && sess[0].rate != null ? Math.round(sess[0].rate) : null,
@@ -247,6 +249,7 @@ function daysSheet(wb, days, sub) {
       { h: 'Feeling', k: 'feeling', w: 9, f: FMT.int }, { h: 'Stress', k: 'stress', w: 9, f: FMT.int },
       { h: 'kcal', k: 'kcal', w: 9, f: FMT.int }, { h: 'Protein (g)', k: 'p', w: 10, f: FMT.int },
       { h: 'Carbs (g)', k: 'c', w: 10, f: FMT.int }, { h: 'Fett (g)', k: 'f', w: 9, f: FMT.int },
+      { h: 'Wasser (L)', k: 'water', w: 9, f: '0.0#' },
       { h: 'Ernährungsplan', k: 'plan', w: 18 }, { h: 'Training', k: 'training', w: 16 },
       { h: 'Progress-Rate', k: 'rate', w: 11, f: FMT.rate },
     ],
@@ -328,12 +331,16 @@ function foodSheet(wb, days, sub) {
   });
 }
 
+const RATING = { full: 'Voll umgesetzt', part: 'Teilweise', none: 'Nicht geschafft' };
+
 function checkinSheet(wb, weeks, sub) {
   const rows = weeks.map((w) => checkinFor(w)).filter(Boolean).map((c) => ({
     kw: isoWeek(c.week), from: xDate(c.week), to: xDate(addDays(c.week, 6)),
     saved: xDateTime(c.updatedAt || c.createdAt),
-    weight: r1(c.stats.weight), dkg: c.stats.prev.weight != null && c.stats.weight != null ? r1(c.stats.weight - c.stats.prev.weight) : null,
-    feeling: r1(c.stats.feeling), stress: r1(c.stats.stress), note: c.note || null, focus: c.focus || null,
+    weight: r1(c.stats.weight), dkg: c.stats.prev?.weight != null && c.stats.weight != null ? r1(c.stats.weight - c.stats.prev.weight) : null,
+    feeling: r1(c.stats.feeling), stress: r1(c.stats.stress),
+    rating: c.review?.rating ? RATING[c.review.rating] : null, reviewText: c.review?.text || null,
+    good: (c.good ?? c.note) || null, bad: c.bad || null, plan: checkinPlan(c) || null,
   }));
   tableSheet(wb, {
     name: 'Check-ins', color: C.cyan, title: 'WOCHEN-CHECK-INS', sub, rows,
@@ -341,8 +348,10 @@ function checkinSheet(wb, weeks, sub) {
       { h: 'KW', k: 'kw', w: 6, f: FMT.int }, { h: 'Von', k: 'from', w: 12, f: FMT.date }, { h: 'Bis', k: 'to', w: 12, f: FMT.date },
       { h: 'Gespeichert', k: 'saved', w: 16, f: 'dd.mm.yyyy hh:mm' }, { h: 'Gewicht Ø (kg)', k: 'weight', w: 11, f: FMT.kg },
       { h: 'Δ kg', k: 'dkg', w: 8, f: FMT.dkg }, { h: 'Feeling Ø', k: 'feeling', w: 9, f: FMT.one },
-      { h: 'Stress Ø', k: 'stress', w: 9, f: FMT.one }, { h: 'Wie lief die Woche?', k: 'note', w: 50, wrap: true },
-      { h: 'Fokus nächste Woche', k: 'focus', w: 34, wrap: true },
+      { h: 'Stress Ø', k: 'stress', w: 9, f: FMT.one },
+      { h: 'Vorhaben letzte Woche umgesetzt?', k: 'rating', w: 16, wrap: true }, { h: 'Umsetzung – Kommentar', k: 'reviewText', w: 32, wrap: true },
+      { h: 'Was lief gut?', k: 'good', w: 36, wrap: true }, { h: 'Was lief schlecht?', k: 'bad', w: 36, wrap: true },
+      { h: 'Was wird gemacht?', k: 'plan', w: 36, wrap: true },
     ],
   });
 }
